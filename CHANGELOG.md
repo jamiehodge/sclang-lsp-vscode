@@ -11,10 +11,14 @@ VS Code Marketplace and Open VSX, where a relative link has nothing to resolve
 against.
 -->
 
-## Unreleased
+## [0.14.0] — 2026-12-06
 
 ### Changed
 
+- **Bundles [sclang-lsp 0.14.0](https://github.com/jamiehodge/sclang-lsp/releases/tag/v0.14.0)**,
+  whose changes include matching completions by word, ignoring case
+  (`lowpass` finds `BLowPass4`), and fixes for crashes a crafted file could
+  cause.
 - **Safer with untrusted code.** The extension stays off in Restricted Mode,
   and the settings that choose a program to run (`server.path`,
   `sclang.path` and `sclang.args`) are read from user settings only, so a
