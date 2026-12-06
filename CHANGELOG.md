@@ -11,10 +11,14 @@ VS Code Marketplace and Open VSX, where a relative link has nothing to resolve
 against.
 -->
 
-## [Unreleased]
+## [0.15.0] — 2026-12-06
 
 ### Changed
 
+- **Bundles [sclang-lsp 0.15.0](https://github.com/jamiehodge/sclang-lsp/releases/tag/v0.15.0)**,
+  which upgrades its protocol libraries. The one change you might see: a
+  file whose path holds `^`, `|`, `[`, `]` or `\` now has those characters
+  encoded in its URI.
 - **Needs VS Code 1.91 or later**, up from 1.75. Version 12 of the language
   client, which this release moves to, needs it; 1.91 came out in June 2024.
 
