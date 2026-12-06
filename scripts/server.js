@@ -92,6 +92,7 @@ async function fetchArchive(pin, target, { provenance = false } = {}) {
 }
 
 /** Extract the server binary, and only it, from `archive` into `dir`. */
+// The binary, and the GPL text that has to travel with it.
 function extractBinary(archive, target, dir) {
     const exe = exeName(target);
     fs.rmSync(dir, { recursive: true, force: true });
@@ -100,12 +101,12 @@ function extractBinary(archive, target, dir) {
         // bsdtar, which macOS and Windows ship as `tar`, reads zip files;
         // GNU tar on Linux does not, and unzip is there instead.
         try {
-            execFileSync('unzip', ['-q', '-o', '-j', archive, exe, '-d', dir]);
+            execFileSync('unzip', ['-q', '-o', '-j', archive, exe, 'LICENSE', '-d', dir]);
         } catch {
-            execFileSync('tar', ['-xf', archive, '-C', dir, exe]);
+            execFileSync('tar', ['-xf', archive, '-C', dir, exe, 'LICENSE']);
         }
     } else {
-        execFileSync('tar', ['-xzf', archive, '-C', dir, exe]);
+        execFileSync('tar', ['-xzf', archive, '-C', dir, exe, 'LICENSE']);
     }
     const binary = path.join(dir, exe);
     fs.chmodSync(binary, 0o755);

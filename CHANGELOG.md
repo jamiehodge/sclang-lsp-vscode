@@ -15,6 +15,9 @@ against.
 
 ### Changed
 
+- **MIT licensed.** The extension's own code is now MIT. The language server
+  it bundles stays GPL-3.0-or-later, and each package carries the server's
+  licence beside the binary, in `server/LICENSE`.
 - **A repository of its own.** The extension moved here from `editors/vscode`
   in [sclang-lsp](https://github.com/jamiehodge/sclang-lsp), with its history.
   It no longer builds the server: it bundles a released one, pinned by

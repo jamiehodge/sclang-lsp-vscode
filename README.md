@@ -174,11 +174,17 @@ order, with a deliberate syntax error at the end for the diagnostics.
 
 ## License
 
-GPL-3.0-or-later, matching the server.
+The extension is [MIT](LICENSE).
+
+The language server bundled with it, in `server/`, is a separate program under
+GPL-3.0-or-later, because it is derived from SuperCollider's own front end. Its
+licence is in `server/LICENSE`, and its source is the
+[sclang-lsp](https://github.com/jamiehodge/sclang-lsp) release that
+`server.json` names.
 
 `language-configuration.json` is taken from
 [`vscode-supercollider`](https://github.com/scztt/vscode-supercollider),
-MIT © 2022 Scott Carver. See [LICENSE-MIT](LICENSE-MIT).
+MIT © 2022 Scott Carver; see [ThirdPartyNotices.txt](ThirdPartyNotices.txt).
 
 `syntaxes/supercollider.tmLanguage.json` is not what it sounds like. Colour
 comes from the server's semantic tokens: a selector is not a variable that

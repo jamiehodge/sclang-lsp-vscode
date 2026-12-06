@@ -3,7 +3,7 @@
   "displayName": "SuperCollider (sclang-lsp)",
   "description": "Language features for SuperCollider, and an sclang to run it in: evaluation, a post window, and class-library compile errors.",
   "version": "0.13.0",
-  "license": "GPL-3.0-or-later",
+  "license": "MIT",
   "publisher": "jamiehodge",
   "repository": {
     "type": "git",
