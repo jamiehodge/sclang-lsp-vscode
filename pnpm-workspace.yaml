@@ -5,6 +5,12 @@
 # Install nothing published less than seven days ago. Compromised releases
 # are usually caught and pulled within days. In minutes.
 minimumReleaseAge: 10080
+# Exempt by exact version, after checking by hand. minimatch 11.0.10 fixes
+# GHSA-3924-r96c-gp9w, which vscode-languageclient 12 pulls in through
+# 11.0.9. Published on 30 November 2026 with provenance from its own
+# repository; drop this once it is a week old.
+minimumReleaseAgeExclude:
+  - minimatch@11.0.10
 
 # Fail if a package version is less trusted than the ones before it: published
 # without the provenance or trusted publisher its earlier versions had. That is
