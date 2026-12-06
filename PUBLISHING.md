@@ -1,12 +1,26 @@
 # Publishing the extension
 
-Bump `version` in `package.json`, commit, and push a matching `v*` tag. That
-runs `.github/workflows/release.yml`. It bundles the
-pinned server into one extension package per platform, puts them on a GitHub release with
-signed provenance, and then publishes the packages to the
-[VS Code Marketplace](https://marketplace.visualstudio.com) and
+To release, bump `version` in `package.json`, commit, and push a matching
+`v*` tag. `.github/workflows/release.yml` then packages the extension once per
+platform, each with the server `server.json` pins; puts the packages on a
+GitHub release with signed provenance; and publishes them to the
+[VS Code Marketplace](https://marketplace.visualstudio.com) and to
 [Open VSX](https://open-vsx.org), the registry VSCodium, Cursor and other
 editors use.
+
+## Before the first release
+
+The workflow bundles a server only if it carries provenance from
+[sclang-lsp](https://github.com/jamiehodge/sclang-lsp)'s release workflow, and
+releases before 0.14.0 have none. So release the server first, then move the
+pin to it:
+
+```bash
+pnpm run update-server 0.14.0
+```
+
+Commit the new `server.json` before tagging. The same step brings each later
+server release into the extension.
 
 Neither store gets a stored token. Both use *trusted publishing*: the store
 trusts one workflow file in this repository, running in one GitHub
@@ -19,8 +33,8 @@ Before publishing, each store job checks every package's provenance with
 repository, from the tag being released and its exact commit, on a
 GitHub-hosted runner.
 
-The two publish jobs are off until their repository variables are set. Set
-each one up once, as below.
+The two publish jobs stay off until their repository variables are set. Each
+store needs setting up once, as follows.
 
 ## The VS Code Marketplace
 
@@ -109,13 +123,12 @@ gh release verify v0.14.0 --repo jamiehodge/sclang-lsp-vscode
 gh attestation verify sclang-lsp-darwin-arm64.vsix --repo jamiehodge/sclang-lsp-vscode
 ```
 
-Each package is built only from a server that passed the same check against
-[sclang-lsp](https://github.com/jamiehodge/sclang-lsp)'s own release workflow.
-The server binary also carries its exact
-dependency list, recorded at build time by
-[cargo-auditable](https://github.com/rust-secure-code/cargo-auditable). To check
-an installed copy against current advisories:
+The server inside each package passed the same check against sclang-lsp's
+release workflow before it was bundled. It also carries its exact dependency
+list, recorded at build time by
+[cargo-auditable](https://github.com/rust-secure-code/cargo-auditable), so an
+installed copy can be checked against current advisories:
 
 ```bash
-cargo audit bin "$(command -v sclang-lsp)"
+cargo audit bin ~/.vscode/extensions/jamiehodge.sclang-lsp-*/server/sclang-lsp
 ```

@@ -140,7 +140,7 @@ competing with it for CPU.
 The first three restart the language server; the sclang ones apply next time it
 starts.
 
-## Two behaviours worth knowing
+## Three behaviours worth knowing
 
 **Signature help is not shown just because the cursor is inside a call.** VS
 Code asks for it when you type `(` or `,`, or when you press ⌘⇧Space

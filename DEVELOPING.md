@@ -15,9 +15,9 @@ checks it against the pinned checksum, and unpacks it into `server/`. Add
 `--provenance` to check its signed build provenance too, which needs the
 [GitHub CLI](https://cli.github.com).
 
-The extension uses pnpm, not npm, and `package.json` pins both: pnpm 12.22.0,
-and Node.js 24.22.0, which pnpm downloads and checks against its locked
-checksum if yours differs. npm refuses to run here at all.
+The extension is built with pnpm, not npm. `package.json` pins pnpm 12.22.0
+and Node.js 24.22.0; if your Node differs, pnpm downloads the pinned one and
+checks it against its locked checksum. npm refuses to run here at all.
 
 pnpm is used for its supply-chain checks, set in `pnpm-workspace.yaml`. An
 install fails if any of these holds:
@@ -36,11 +36,11 @@ Open this repository in VS Code and press <kbd>F5</kbd>. That launches an
 Extension Development Host with the extension loaded; open any `.sc` or `.scd`
 file in it.
 
-Nothing needs configuring while developing. The extension looks for the
-server in `server/`; then in a [sclang-lsp](https://github.com/jamiehodge/sclang-lsp)
-checkout beside this one, under `target/release` and then `target/debug`;
-then on `PATH`. To work on both at once, clone them side by side and run
-`cargo build` in the server's checkout, then delete `server/` here.
+Nothing needs configuring. The extension looks for the server first in
+`server/`, then in a [sclang-lsp](https://github.com/jamiehodge/sclang-lsp)
+checkout beside this one (`target/release`, then `target/debug`), and last on
+`PATH`. To change the server and the extension together, clone the two side by
+side, run `cargo build` in sclang-lsp, and delete `server/` here.
 
 ## Tests
 
