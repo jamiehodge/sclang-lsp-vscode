@@ -18,3 +18,7 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 DEVELOPING.md
 PUBLISHING.md
+.github/**
+.cache/**
+.gitignore
+server.json

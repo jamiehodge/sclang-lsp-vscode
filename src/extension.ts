@@ -236,12 +236,13 @@ interface Resolved {
 
 /**
  * Find the server binary, in order: an explicit setting, a copy packaged
- * inside this extension, a cargo build in the checkout it lives in, then PATH.
+ * inside this extension, a cargo build in a sclang-lsp checkout beside this
+ * one, then PATH.
  *
  * The packaged copy is what makes an installed extension work, since an
- * installed one sits in ~/.vscode/extensions and has no repository near it.
- * The cargo build is what makes `F5` work with nothing configured while
- * developing the server.
+ * installed one sits in ~/.vscode/extensions with no checkout near it. In
+ * development it is the pinned release `pnpm run fetch-server` puts in
+ * `server/`. The sibling checkout is for `F5` while changing the server too.
  */
 function resolveServer(context: vscode.ExtensionContext): Resolved {
     const exe = process.platform === 'win32' ? 'sclang-lsp.exe' : 'sclang-lsp';
@@ -262,10 +263,9 @@ function resolveServer(context: vscode.ExtensionContext): Resolved {
         return { command: bundled };
     }
 
-    // editors/vscode -> repo root
-    const repoRoot = path.resolve(context.extensionPath, '..', '..');
+    const sibling = path.resolve(context.extensionPath, '..', 'sclang-lsp');
     for (const profile of ['release', 'debug']) {
-        const candidate = path.join(repoRoot, 'target', profile, exe);
+        const candidate = path.join(sibling, 'target', profile, exe);
         if (fs.existsSync(candidate)) {
             return { command: candidate };
         }
@@ -283,7 +283,7 @@ function resolveServer(context: vscode.ExtensionContext): Resolved {
 
     return {
         problem:
-            'could not find the sclang-lsp binary. Run `cargo build --release` in the ' +
-            'repository, or set sclang-lsp.server.path.',
+            'could not find the sclang-lsp binary. Run `pnpm run fetch-server`, build a ' +
+            'sclang-lsp checkout beside this one, or set sclang-lsp.server.path.',
     };
 }

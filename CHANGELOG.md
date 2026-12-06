@@ -1,0 +1,29 @@
+# Changelog
+
+Notable changes to the VS Code extension, newest first. The language server
+it bundles has [its own changelog](https://github.com/jamiehodge/sclang-lsp/blob/master/CHANGELOG.md),
+which also holds this extension's history up to 0.13.0, when the two shared a
+repository.
+
+<!--
+Links here are absolute. This file is also the extension's changelog on the
+VS Code Marketplace and Open VSX, where a relative link has nothing to resolve
+against.
+-->
+
+## Unreleased
+
+### Changed
+
+- **A repository of its own.** The extension moved here from `editors/vscode`
+  in [sclang-lsp](https://github.com/jamiehodge/sclang-lsp), with its history.
+  It no longer builds the server: it bundles a released one, pinned by
+  version and checksum in `server.json`, and a release checks that each
+  server binary was built by sclang-lsp's own release workflow before
+  bundling it.
+- **Published to the VS Code Marketplace and Open VSX**, by trusted
+  publishing: no stored token, and each package's provenance checked before
+  it is sent.
+- **Built with pnpm**, which refuses releases less than a week old, packages
+  published with less provenance than their earlier versions, git and tarball
+  sub-dependencies, and unreviewed install scripts.

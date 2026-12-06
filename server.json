@@ -1,0 +1,26 @@
+{
+  "repository": "jamiehodge/sclang-lsp",
+  "version": "0.13.0",
+  "targets": {
+    "darwin-arm64": {
+      "archive": "sclang-lsp-aarch64-apple-darwin.tar.gz",
+      "sha256": "e6ddea52ee4187bb93c306a6297f6020dceacc4fae07b973688549787acdc410"
+    },
+    "darwin-x64": {
+      "archive": "sclang-lsp-x86_64-apple-darwin.tar.gz",
+      "sha256": "5098252bbf563c8f79877eefdfa48aa123220567ce2cf02579e832ca23e58e94"
+    },
+    "linux-arm64": {
+      "archive": "sclang-lsp-aarch64-unknown-linux-gnu.tar.gz",
+      "sha256": "05bdd6236444acb2626a1e6e25adf72d71bdae71a42fa6e2bcc975fbad4cfc36"
+    },
+    "linux-x64": {
+      "archive": "sclang-lsp-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "cf9ac7c214472d01e806ec96729136e3eb64ca10cf8749acc42a85333c1350bb"
+    },
+    "win32-x64": {
+      "archive": "sclang-lsp-x86_64-pc-windows-msvc.zip",
+      "sha256": "20f74829626c6c805c6dce8ffac9168c199b08b183254f65bbc92fede3726247"
+    }
+  }
+}

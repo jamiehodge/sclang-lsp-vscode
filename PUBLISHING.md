@@ -1,7 +1,8 @@
 # Publishing the extension
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`. It builds the server
-and one extension package per platform, puts them on a GitHub release with
+Bump `version` in `package.json`, commit, and push a matching `v*` tag. That
+runs `.github/workflows/release.yml`. It bundles the
+pinned server into one extension package per platform, puts them on a GitHub release with
 signed provenance, and then publishes the packages to the
 [VS Code Marketplace](https://marketplace.visualstudio.com) and
 [Open VSX](https://open-vsx.org), the registry VSCodium, Cursor and other
@@ -33,7 +34,7 @@ each one up once, as below.
    | | |
    |---|---|
    | Repository owner | `jamiehodge` |
-   | Repository | `sclang-lsp` |
+   | Repository | `sclang-lsp-vscode` |
    | Workflow | `release.yml` |
    | Environment | `marketplace` |
 
@@ -66,7 +67,7 @@ there, so the first version goes up by hand.
    latest GitHub release. Check each one, then publish them together:
 
    ```bash
-   gh attestation verify sclang-lsp-linux-x64.vsix --repo jamiehodge/sclang-lsp
+   gh attestation verify sclang-lsp-linux-x64.vsix --repo jamiehodge/sclang-lsp-vscode
    pnpm exec ovsx publish --packagePath sclang-lsp-*.vsix -p <token>
    ```
 
@@ -80,7 +81,7 @@ there, so the first version goes up by hand.
    | Namespace | `jamiehodge` |
    | Provider | GitHub Actions |
    | Organization or user | `jamiehodge` |
-   | Repository | `sclang-lsp` |
+   | Repository | `sclang-lsp-vscode` |
    | Workflow filename | `release.yml` |
    | Environment | `open-vsx` |
 
@@ -104,11 +105,13 @@ and GitHub signs the release itself, which `gh release verify` checks.
 ## Checking a release
 
 ```bash
-gh release verify v0.14.0 --repo jamiehodge/sclang-lsp
-gh attestation verify sclang-lsp-darwin-arm64.vsix --repo jamiehodge/sclang-lsp
+gh release verify v0.14.0 --repo jamiehodge/sclang-lsp-vscode
+gh attestation verify sclang-lsp-darwin-arm64.vsix --repo jamiehodge/sclang-lsp-vscode
 ```
 
-The server binary inside each archive and each `.vsix` also carries its exact
+Each package is built only from a server that passed the same check against
+[sclang-lsp](https://github.com/jamiehodge/sclang-lsp)'s own release workflow.
+The server binary also carries its exact
 dependency list, recorded at build time by
 [cargo-auditable](https://github.com/rust-secure-code/cargo-auditable). To check
 an installed copy against current advisories:

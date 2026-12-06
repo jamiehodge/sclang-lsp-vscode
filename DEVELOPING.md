@@ -2,18 +2,18 @@
 
 ## The loop
 
-From the repository root:
-
-```bash
-cargo build --release
-```
-
-Then here, with [pnpm](https://pnpm.io/installation) 12 installed:
+With [pnpm](https://pnpm.io/installation) 12 installed:
 
 ```bash
 pnpm install
 pnpm run compile
+pnpm run fetch-server
 ```
+
+`fetch-server` downloads the language server release that `server.json` pins,
+checks it against the pinned checksum, and unpacks it into `server/`. Add
+`--provenance` to check its signed build provenance too, which needs the
+[GitHub CLI](https://cli.github.com).
 
 The extension uses pnpm, not npm, and `package.json` pins both: pnpm 12.22.0,
 and Node.js 24.22.0, which pnpm downloads and checks against its locked
@@ -32,13 +32,15 @@ install fails if any of these holds:
 No dependency runs code when it is installed. A new one that wants to fails
 the install until it is listed in `allowBuilds`, as allowed or denied.
 
-Open `editors/vscode` in VS Code and press <kbd>F5</kbd>. That launches an
+Open this repository in VS Code and press <kbd>F5</kbd>. That launches an
 Extension Development Host with the extension loaded; open any `.sc` or `.scd`
 file in it.
 
-Nothing needs configuring while developing. The extension looks for
-`target/release/sclang-lsp`, then `target/debug`, in the checkout it lives in,
-before falling back to `PATH`.
+Nothing needs configuring while developing. The extension looks for the
+server in `server/`; then in a [sclang-lsp](https://github.com/jamiehodge/sclang-lsp)
+checkout beside this one, under `target/release` and then `target/debug`;
+then on `PATH`. To work on both at once, clone them side by side and run
+`cargo build` in the server's checkout, then delete `server/` here.
 
 ## Tests
 
@@ -57,7 +59,7 @@ project.
 pnpm run e2e
 ```
 
-Two checks that need real processes. The first starts the built server over
+Two checks that need real processes. The first starts the server over
 stdio and feeds its actual selection ranges through the same block picker, so
 the chains the unit tests assert against are verified rather than assumed. The
 second starts a real sclang, writes to its stdin and waits for the answer; it
@@ -90,25 +92,33 @@ the user is looking at.
 ## Packaging
 
 ```bash
-cargo build --release          # from the repository root
-pnpm install && pnpm run package
+pnpm run package                 # this platform
+pnpm run package --all           # all five
 code --install-extension sclang-lsp-*.vsix
 ```
 
-`pnpm run package` typechecks, bundles, and copies `target/release/sclang-lsp`
-into `server/` before calling `vsce`. Run it rather than `vsce package`
-directly: there is no `vscode:prepublish` script, because vsce runs that through
-npm, which the pin above rules out. Without the bundle, vsce refuses to
-package. An
-installed extension lives in `~/.vscode/extensions` with no repository near it,
-so without the bundled copy there is nothing for it to find.
+`pnpm run package` typechecks, bundles, and then, for each platform, unpacks
+the pinned server into `server/` and calls `vsce package --target`. Run it
+rather than `vsce package` directly: there is no `vscode:prepublish` script,
+because vsce runs that through npm, which the pin above rules out. An installed
+extension lives in `~/.vscode/extensions` with no checkout near it, so the
+bundled server is the one it finds.
 
-That makes the `.vsix` specific to the platform it was built on. The release
-workflow handles this properly: each of the five server targets also produces a
-VS Code platform-specific build, tagged with `vsce package --target`, so
-installing from the Marketplace or the releases page gets the right one.
-`scripts/bundle-server.js` takes an optional directory for that, since a cross
-compile lands in `target/<triple>/release` rather than `target/release`.
+`scripts/package.js` takes `--local <binary>` to bundle a server you built
+yourself instead, and `--ref <tag>` to point the README's relative links at
+that tag, which the release workflow does.
+
+## Moving the server pin
+
+```bash
+pnpm run update-server 0.14.0
+```
+
+This downloads every platform's archive from that sclang-lsp release, checks
+each one's provenance and its line in the release's `SHA256SUMS`, and only
+then rewrites `server.json`. Commit the result; the next release bundles it.
+Dependabot doesn't touch `server.json`, so a new server never arrives
+unreviewed.
 
 ## Two builds, and why
 

@@ -6,6 +6,9 @@
 // same function. Without it the unit tests would be checking a guess.
 //
 //     node scripts/e2e-selection.js [path/to/sclang-lsp]
+//
+// Without a path: the newest of a cargo build in a sclang-lsp checkout beside
+// this one, and the pinned release `pnpm run fetch-server` puts in server/.
 
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -15,17 +18,20 @@ const assert = require('assert');
 
 const { pickBlock } = require('../out/block');
 
-const repoRoot = path.resolve(__dirname, '..', '..', '..');
+const exe = process.platform === 'win32' ? 'sclang-lsp.exe' : 'sclang-lsp';
+const sibling = path.resolve(__dirname, '..', '..', 'sclang-lsp');
 // Whichever build is newer, so this cannot quietly check a stale binary.
 const server =
     process.argv[2] ??
-    ['release', 'debug']
-        .map((profile) => path.join(repoRoot, 'target', profile, 'sclang-lsp'))
+    [
+        ...['release', 'debug'].map((profile) => path.join(sibling, 'target', profile, exe)),
+        path.join(__dirname, '..', 'server', exe),
+    ]
         .filter(fs.existsSync)
         .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
 
 if (!server) {
-    console.error('no sclang-lsp binary; run `cargo build` first');
+    console.error('no sclang-lsp binary; run `pnpm run fetch-server` first');
     process.exit(1);
 }
 

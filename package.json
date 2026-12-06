@@ -7,12 +7,12 @@
   "publisher": "jamiehodge",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jamiehodge/sclang-lsp"
+    "url": "https://github.com/jamiehodge/sclang-lsp-vscode"
   },
   "bugs": {
-    "url": "https://github.com/jamiehodge/sclang-lsp/issues"
+    "url": "https://github.com/jamiehodge/sclang-lsp-vscode/issues"
   },
-  "homepage": "https://github.com/jamiehodge/sclang-lsp/tree/master/editors/vscode",
+  "homepage": "https://github.com/jamiehodge/sclang-lsp-vscode#readme",
   "engines": {
     "vscode": "^1.75.0"
   },
@@ -112,7 +112,7 @@
         "sclang-lsp.server.path": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Absolute path to the `sclang-lsp` binary. When empty, the extension looks for a `cargo build` result next to the workspace, then falls back to `sclang-lsp` on `PATH`."
+          "markdownDescription": "Absolute path to the `sclang-lsp` binary. When empty, the extension uses the server bundled inside it, then `sclang-lsp` on `PATH`."
         },
         "sclang-lsp.classLibraryPaths": {
           "type": "array",
@@ -177,11 +177,12 @@
     "compile": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\" && tsc -p ./",
     "bundle": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --target=node16",
     "bundle:dev": "pnpm run bundle --sourcemap",
-    "bundle-server": "node scripts/bundle-server.js",
-    "package": "pnpm run compile && pnpm run bundle && pnpm run bundle-server && vsce package --no-dependencies",
     "watch": "tsc -watch -p ./",
     "test": "pnpm run compile && node --test out/test/*.test.js",
-    "e2e": "pnpm run compile && node scripts/e2e-selection.js && node scripts/e2e-sclang.js"
+    "e2e": "pnpm run compile && node scripts/e2e-selection.js && node scripts/e2e-sclang.js",
+    "fetch-server": "node scripts/fetch-server.js",
+    "update-server": "node scripts/update-server.js",
+    "package": "pnpm run compile && pnpm run bundle && node scripts/package.js"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"

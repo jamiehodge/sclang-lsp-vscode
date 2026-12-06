@@ -1,0 +1,29 @@
+# Version updates for the actions the workflows run and the extension's npm
+# packages. `cooldown` holds back any release younger than a week, matching
+# minimumReleaseAge in pnpm-workspace.yaml. Security updates are not held back.
+#
+# server.json is not covered: move the server pin with
+# `pnpm run update-server <version>`, which checks provenance first.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  # Dependabot's `npm` ecosystem also reads pnpm-lock.yaml, and updates it.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ['*']

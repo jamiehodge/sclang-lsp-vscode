@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  # Weekly, so a new advisory in a dependency shows up on master rather than on
+  # the next unrelated pull request.
+  schedule:
+    - cron: '41 6 * * 1'
+
+# Nothing by default. Each job asks for what it needs, and none needs to write.
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Supply-chain rules for this file and release.yml:
+#
+# - Every action is pinned to a full commit SHA, with the release it was in a
+#   comment after it. A tag can be moved to other code; a SHA cannot.
+# - Checkout never leaves the token in .git/config.
+# - Caches are saved from master only, so nothing a pull request does persists
+#   into anyone else's build. The release workflow uses none.
+
+jobs:
+  extension:
+    name: extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm and Node.js versions package.json pins: pnpm checked
+      # against npm's registry signature, Node against its locked checksum.
+      # Then `pnpm install`, which in CI uses the lockfile exactly as
+      # committed, and applies the checks in pnpm-workspace.yaml: no release
+      # younger than a week, no provenance downgrade, no git or tarball
+      # sub-dependencies, no install scripts.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          require-lockfile: true
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/master' }}
+
+      # Every installed package carries a valid npm registry signature.
+      - run: pnpm audit signatures
+
+      # No known advisory in anything that ships inside the extension.
+      - run: pnpm audit --prod
+
+      # Typecheck, then the unit tests: picking the region to evaluate, and
+      # reading sclang's error format, neither of which needs an editor.
+      - run: pnpm run compile
+      - run: pnpm test
+
+      # The pinned server, checked against its checksum in server.json, then
+      # the one place the two halves meet: the selection ranges the server
+      # really returns, fed through the extension's block picker. The sclang
+      # half of `pnpm run e2e` needs SuperCollider, so it is not run here.
+      - run: pnpm run fetch-server
+      - run: node scripts/e2e-selection.js
+
+      # The release path, for one platform: bundle, fetch, package.
+      - name: Package
+        run: |
+          pnpm run bundle
+          node scripts/package.js linux-x64 --out packages
+
+  workflows:
+    name: workflow audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # zizmor checks these workflows for unpinned actions, token exposure,
+      # template injection, cache poisoning and over-broad permissions.
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.33.1
+          advanced-security: false

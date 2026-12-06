@@ -13,20 +13,27 @@ window; and see class-library compile errors in the Problems panel.
 
 ## Install
 
-Download the `.vsix` for your platform from the
-[releases page](https://github.com/jamiehodge/sclang-lsp/releases/latest) —
-`darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64` or `win32-x64` — and
-install it:
+Search for **SuperCollider** in the Extensions view, or install it from the
+command line:
 
 ```bash
+code --install-extension jamiehodge.sclang-lsp
+```
+
+VSCodium, Cursor and other editors that use [Open VSX](https://open-vsx.org)
+find it there under the same name. Each package also sits on the
+[releases page](https://github.com/jamiehodge/sclang-lsp-vscode/releases/latest),
+one per platform — `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64` and
+`win32-x64` — with signed provenance:
+
+```bash
+gh attestation verify sclang-lsp-darwin-arm64.vsix --repo jamiehodge/sclang-lsp-vscode
 code --install-extension sclang-lsp-darwin-arm64.vsix
 ```
 
-The server binary is bundled inside, so nothing needs configuring.
-SuperCollider itself is only needed if you want to run code.
-
-Not on the Marketplace yet. [DEVELOPING.md](DEVELOPING.md) covers building it
-from source.
+The [sclang-lsp](https://github.com/jamiehodge/sclang-lsp) language server is
+bundled inside, so nothing needs configuring. SuperCollider itself is needed
+only to run code.
 
 > Disable any other SuperCollider extension first. Two extensions contributing
 > the `supercollider` language means two servers answering every request, and
