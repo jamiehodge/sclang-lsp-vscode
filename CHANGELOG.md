@@ -11,6 +11,13 @@ VS Code Marketplace and Open VSX, where a relative link has nothing to resolve
 against.
 -->
 
+## [Unreleased]
+
+### Changed
+
+- **Needs VS Code 1.91 or later**, up from 1.75. Version 12 of the language
+  client, which this release moves to, needs it; 1.91 came out in June 2024.
+
 ## [0.14.0] — 2026-12-06
 
 ### Changed

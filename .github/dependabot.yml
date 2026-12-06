@@ -18,6 +18,9 @@ updates:
         patterns: ['*']
 
   # Dependabot's `npm` ecosystem also reads pnpm-lock.yaml, and updates it.
+  #
+  # Minor and patch releases come together; a major one comes alone, so one
+  # that breaks the build cannot hold up the rest.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -27,3 +30,12 @@ updates:
     groups:
       npm:
         patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # Moves only with engines.vscode, by hand: vsce refuses to package
+      # types newer than the oldest VS Code the extension claims to run in.
+      - dependency-name: '@types/vscode'
+      # Tracks the Node inside the oldest supported VS Code, not the newest
+      # Node, or the types would offer APIs that are not there at run time.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
