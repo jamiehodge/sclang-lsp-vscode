@@ -53,15 +53,23 @@ jobs:
             exit 1
           fi
 
-      # One .vsix per platform. The README's relative links are rewritten
-      # against this ref, so a store page links to the code it shipped.
-      - name: Package
+      # Every pinned server archive, checked against its checksum and against
+      # the provenance sclang-lsp's release workflow signed for it. The only
+      # step that sees a token: `gh attestation verify` needs one.
+      - name: Fetch and verify the server
         env:
           GH_TOKEN: ${{ github.token }}
+        run: node scripts/fetch-server.js --all --provenance
+
+      # One .vsix per platform, from the archives just verified, which are
+      # checked against their pinned checksums again as they are unpacked.
+      # The README's relative links are rewritten against this ref, so a store
+      # page links to the code it shipped.
+      - name: Package
         run: |
           pnpm run compile
           pnpm run bundle
-          node scripts/package.js --all --provenance --ref "$GITHUB_REF_NAME" --out packages
+          node scripts/package.js --all --ref "$GITHUB_REF_NAME" --out packages
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -16,6 +16,12 @@
   "engines": {
     "vscode": "^1.75.0"
   },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "The extension starts sclang and the language server, which run code."
+    }
+  },
   "categories": [
     "Programming Languages",
     "Other"
@@ -112,7 +118,8 @@
         "sclang-lsp.server.path": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Absolute path to the `sclang-lsp` binary. When empty, the extension uses the server bundled inside it, then `sclang-lsp` on `PATH`."
+          "markdownDescription": "Absolute path to the `sclang-lsp` binary. When empty, the extension uses the server bundled inside it, then `sclang-lsp` on `PATH`. Set in user settings only, so a workspace cannot choose what runs.",
+          "scope": "machine"
         },
         "sclang-lsp.classLibraryPaths": {
           "type": "array",
@@ -135,7 +142,8 @@
         "sclang-lsp.sclang.path": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Absolute path to the `sclang` binary. When empty, the usual install location for the platform is tried, then `PATH`."
+          "markdownDescription": "Absolute path to the `sclang` binary. When empty, the usual install location for the platform is tried, then `PATH`. Set in user settings only, so a workspace cannot choose what runs.",
+          "scope": "machine"
         },
         "sclang-lsp.sclang.args": {
           "type": "array",
@@ -143,7 +151,8 @@
             "type": "string"
           },
           "default": [],
-          "markdownDescription": "Extra arguments for `sclang`, appended after `-i none`. Use `-l` here to point at a `sclang_conf.yaml`. Do not override `-i`: with any IDE name but `none`, sclang never reads stdin and evaluation silently does nothing."
+          "markdownDescription": "Extra arguments for `sclang`, appended after `-i none`. Use `-l` here to point at a `sclang_conf.yaml`. Do not override `-i`: with any IDE name but `none`, sclang never reads stdin and evaluation silently does nothing. Set in user settings only, so a workspace cannot choose what runs.",
+          "scope": "machine"
         },
         "sclang-lsp.echo": {
           "type": "boolean",

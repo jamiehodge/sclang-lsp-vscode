@@ -263,17 +263,23 @@ function resolveServer(context: vscode.ExtensionContext): Resolved {
         return { command: bundled };
     }
 
-    const sibling = path.resolve(context.extensionPath, '..', 'sclang-lsp');
-    for (const profile of ['release', 'debug']) {
-        const candidate = path.join(sibling, 'target', profile, exe);
-        if (fs.existsSync(candidate)) {
-            return { command: candidate };
+    // Only under F5. Installed, the sibling would be a folder named
+    // `sclang-lsp` in ~/.vscode/extensions, which anything could put there.
+    if (context.extensionMode !== vscode.ExtensionMode.Production) {
+        const sibling = path.resolve(context.extensionPath, '..', 'sclang-lsp');
+        for (const profile of ['release', 'debug']) {
+            const candidate = path.join(sibling, 'target', profile, exe);
+            if (fs.existsSync(candidate)) {
+                return { command: candidate };
+            }
         }
     }
 
+    // A relative entry, such as `.`, would resolve against wherever the
+    // extension host happens to be running.
     const onPath = (process.env.PATH ?? '')
         .split(path.delimiter)
-        .filter(Boolean)
+        .filter((dir) => path.isAbsolute(dir))
         .map((dir) => path.join(dir, exe))
         .find((candidate) => fs.existsSync(candidate));
 

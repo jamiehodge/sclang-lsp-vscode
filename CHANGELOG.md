@@ -15,6 +15,12 @@ against.
 
 ### Changed
 
+- **Safer with untrusted code.** The extension stays off in Restricted Mode,
+  and the settings that choose a program to run (`server.path`,
+  `sclang.path` and `sclang.args`) are read from user settings only, so a
+  repository's `.vscode/settings.json` cannot pick them. Multi-line regions
+  are staged in a private temporary directory rather than at a predictable
+  path in the shared one, and a relative `PATH` entry is never searched.
 - **MIT licensed.** The extension's own code is now MIT. The language server
   it bundles stays GPL-3.0-or-later, and each package carries the server's
   licence beside the binary, in `server/LICENSE`.

@@ -34,9 +34,11 @@ function parse(argv) {
     return opts;
 }
 
+// Run vsce's own entry point with this Node, rather than the .cmd shim, which
+// on Windows needs a shell that would read `&` or `|` in an argument.
 function vsce(args) {
-    const bin = path.join(server.ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'vsce.cmd' : 'vsce');
-    execFileSync(bin, args, { cwd: server.ROOT, stdio: 'inherit', shell: process.platform === 'win32' });
+    const entry = path.join(server.ROOT, 'node_modules', '@vscode', 'vsce', 'vsce');
+    execFileSync(process.execPath, [entry, ...args], { cwd: server.ROOT, stdio: 'inherit' });
 }
 
 async function main() {

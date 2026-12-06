@@ -91,8 +91,10 @@ async function fetchArchive(pin, target, { provenance = false } = {}) {
     return file;
 }
 
-/** Extract the server binary, and only it, from `archive` into `dir`. */
-// The binary, and the GPL text that has to travel with it.
+/**
+ * Extract the server binary from `archive` into `dir`, with the GPL text that
+ * has to travel with it, and nothing else.
+ */
 function extractBinary(archive, target, dir) {
     const exe = exeName(target);
     fs.rmSync(dir, { recursive: true, force: true });
@@ -103,10 +105,17 @@ function extractBinary(archive, target, dir) {
         try {
             execFileSync('unzip', ['-q', '-o', '-j', archive, exe, 'LICENSE', '-d', dir]);
         } catch {
-            execFileSync('tar', ['-xf', archive, '-C', dir, exe, 'LICENSE']);
+            execFileSync('tar', ['-xf', archive, '--no-same-owner', '--no-same-permissions', '-C', dir, exe, 'LICENSE']);
         }
     } else {
-        execFileSync('tar', ['-xzf', archive, '-C', dir, exe, 'LICENSE']);
+        execFileSync('tar', ['-xzf', archive, '--no-same-owner', '--no-same-permissions', '-C', dir, exe, 'LICENSE']);
+    }
+    // Regular files only: a symlink in the archive would point the package at
+    // whatever it names.
+    for (const name of [exe, 'LICENSE']) {
+        if (!fs.lstatSync(path.join(dir, name)).isFile()) {
+            throw new Error(`${name} in ${path.basename(archive)} is not a regular file`);
+        }
     }
     const binary = path.join(dir, exe);
     fs.chmodSync(binary, 0o755);

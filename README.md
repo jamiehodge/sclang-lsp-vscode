@@ -138,7 +138,8 @@ competing with it for CPU.
 | `sclang-lsp.compileErrors` | Compile errors as diagnostics. On by default. |
 
 The first three restart the language server; the sclang ones apply next time it
-starts.
+starts. `server.path`, `sclang.path` and `sclang.args` count only in your user
+settings, so a folder you open cannot choose what runs.
 
 ## Three behaviours worth knowing
 

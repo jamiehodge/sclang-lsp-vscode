@@ -48,7 +48,7 @@ export function findSclang(configured = ''): string | undefined {
     const exe = process.platform === 'win32' ? 'sclang.exe' : 'sclang';
     return (process.env.PATH ?? '')
         .split(path.delimiter)
-        .filter(Boolean)
+        .filter((dir) => path.isAbsolute(dir))
         .map((dir) => path.join(dir, exe))
         .find((candidate) => fs.existsSync(candidate));
 }

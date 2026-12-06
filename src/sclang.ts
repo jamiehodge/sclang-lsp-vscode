@@ -29,12 +29,15 @@ export class Sclang implements vscode.Disposable {
     readonly onOutput = this.emitter.event;
 
     /**
-     * Where a multi-line region is staged before being loaded.
+     * A directory of our own for staging multi-line regions, made on first
+     * use and removed at shutdown.
      *
-     * Stable rather than unique, so a stack trace always names the same file
-     * and the temp directory does not fill up over a session.
+     * Private, because sclang runs whatever the file holds when it is loaded:
+     * a predictable name in a shared /tmp would let another user put their
+     * code there first, and it would run as you. One file inside it, reused,
+     * so a stack trace always names the same path.
      */
-    private readonly scratch = path.join(os.tmpdir(), `sclang-lsp-${process.pid}.scd`);
+    private scratchDir: string | undefined;
 
     get running(): boolean {
         return this.child !== undefined;
@@ -177,11 +180,18 @@ export class Sclang implements vscode.Disposable {
 
         if (code.includes('\n')) {
             const padding = '\n'.repeat(options.line ?? 0);
-            await fs.promises.writeFile(this.scratch, padding + code, 'utf8');
-            this.write(`${quote(this.scratch)}.load;`);
+            const file = await this.scratchFile();
+            await fs.promises.writeFile(file, padding + code, { encoding: 'utf8', mode: 0o600 });
+            this.write(`${quote(file)}.load;`);
         } else {
             this.write(code);
         }
+    }
+
+    private async scratchFile(): Promise<string> {
+        // mkdtemp creates the directory with mode 0700 and a random name.
+        this.scratchDir ??= await fs.promises.mkdtemp(path.join(os.tmpdir(), 'sclang-lsp-'));
+        return path.join(this.scratchDir, 'eval.scd');
     }
 
     private write(line: string): void {
@@ -238,7 +248,9 @@ export class Sclang implements vscode.Disposable {
         await this.stop();
         this.emitter.dispose();
         this.post.dispose();
-        await fs.promises.rm(this.scratch, { force: true }).catch(() => undefined);
+        if (this.scratchDir) {
+            await fs.promises.rm(this.scratchDir, { recursive: true, force: true }).catch(() => undefined);
+        }
     }
 }
 
